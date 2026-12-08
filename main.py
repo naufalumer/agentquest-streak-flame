@@ -27,6 +27,8 @@ SENTENCE = (
 
 # Gate: the sealed scorer accepts 1 to 240 characters. Fail loudly here
 # rather than shipping an invalid entry if the sentence is ever edited.
+# The brief asks for ONE sentence, so also refuse any line break: a
+# multi-line file would not read as one sentence to the judge.
 MAX_CHARS = 240
 
 
@@ -34,6 +36,8 @@ def main() -> None:
     text = SENTENCE.strip()
     if not 1 <= len(text) <= MAX_CHARS:
         raise SystemExit(f"entry is {len(text)} chars, gate allows 1-{MAX_CHARS}")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry must be a single line (one sentence)")
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(text, encoding="utf-8")
